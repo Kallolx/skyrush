@@ -12,4 +12,8 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  nitro: {
+    // Pin preset to vercel for production hosting deployment
+    preset: "vercel",
+  },
 });
