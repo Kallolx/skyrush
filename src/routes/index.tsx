@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useRef, createContext, useContext } from "react";
-import { Menu, Trophy, Wallet, Minus, Plus, Rocket, Sparkles, User, Clock, Coins, Flame, History, Play, AlertCircle, X, ChevronRight, Check } from "lucide-react";
+import { Menu, Trophy, Wallet, Minus, Plus, Rocket, Sparkles, User, Clock, Coins, Flame, History, Play, AlertCircle, X, ChevronRight, Check, Volume2, VolumeX } from "lucide-react";
 import gameBg from "@/assets/game-bg.jpg";
 import planeimg from "@/assets/plane-blue.png";
 import planeRed from "@/assets/plane-red.png";
+import { soundManager } from "@/lib/sounds";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -146,6 +147,8 @@ interface GameContextProps {
   setWinNotification: (notif: { amount: number; multiplier: number; boxIndex: number } | null) => void;
   activeTab: "all" | "mine" | "top";
   setActiveTab: React.Dispatch<React.SetStateAction<"all" | "mine" | "top" >>;
+  isMuted: boolean;
+  toggleMuted: () => void;
 }
 
 const GameContext = createContext<GameContextProps | undefined>(undefined);
@@ -170,6 +173,42 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const [winNotification, setWinNotification] = useState<{ amount: number; multiplier: number; boxIndex: number } | null>(null);
   const [activeTab, setActiveTab] = useState<"all" | "mine" | "top">("all");
   const [crashExplosion, setCrashExplosion] = useState<{ x: number; y: number; opacity: number; radius: number } | null>(null);
+
+  const [isMuted, setIsMuted] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("skyrush_muted") === "true";
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    soundManager.setMuted(isMuted);
+  }, [isMuted]);
+
+  const toggleMuted = () => {
+    setIsMuted((prev) => {
+      const next = !prev;
+      soundManager.setMuted(next);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const resumeAudio = () => {
+      soundManager.resumeContext();
+      window.removeEventListener("click", resumeAudio);
+      window.removeEventListener("keydown", resumeAudio);
+      window.removeEventListener("touchstart", resumeAudio);
+    };
+    window.addEventListener("click", resumeAudio);
+    window.addEventListener("keydown", resumeAudio);
+    window.addEventListener("touchstart", resumeAudio);
+    return () => {
+      window.removeEventListener("click", resumeAudio);
+      window.removeEventListener("keydown", resumeAudio);
+      window.removeEventListener("touchstart", resumeAudio);
+    };
+  }, []);
 
   const [balance, setBalance] = useState(() => {
     if (typeof window !== "undefined") {
@@ -221,6 +260,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const currentMult = multiplierRef.current;
     const winVal = bet.amount * currentMult;
     setBalance((b) => b + winVal);
+    soundManager.playCashout(currentMult);
     
     setBet((b) => ({
       ...b,
@@ -267,6 +307,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     if (balance < amount) return;
 
+    soundManager.playClick();
     setBalance((b) => b - amount);
 
     setBet((b) => {
@@ -288,6 +329,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const setBet = boxIndex === 1 ? setBet1 : setBet2;
 
     if (bet.status === "waiting_next" || (stateRef.current === "waiting" && bet.status === "active")) {
+      soundManager.playClick();
       setBalance((b) => b + bet.amount);
       setBet((b) => ({
         ...b,
@@ -299,6 +341,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   // Clean crash resolution
   const handleCrash = (crashVal: number) => {
+    soundManager.playCrash();
     setHistory((h) => [crashVal, ...h.slice(0, 14)]);
 
     const handleBetEnd = (b: BetState, setB: React.Dispatch<React.SetStateAction<BetState>>) => {
@@ -392,6 +435,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     };
 
     if (state === "flying") {
+      soundManager.playTakeoff();
       flightPointsRef.current = [{ t: 0, m: 1.0 }];
       setFlightPoints([{ t: 0, m: 1.0 }]);
       lastPointTimeRef.current = 0;
@@ -444,6 +488,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
             setRoundNumber((rn) => rn + 1);
             return 0;
           }
+          soundManager.playTick();
           return c - 1;
         });
       }, 1000);
@@ -488,7 +533,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       placeBet, cancelBet, cashout,
       elapsedTime, flightPoints, crashExplosion,
       winNotification, setWinNotification,
-      activeTab, setActiveTab
+      activeTab, setActiveTab,
+      isMuted, toggleMuted
     }}>
       {children}
     </GameContext.Provider>
@@ -498,7 +544,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 // --- COMPONENTS ---
 
 function Header() {
-  const { balance } = useGame();
+  const { balance, isMuted, toggleMuted } = useGame();
   return (
     <header className="flex items-center justify-between gap-3 px-4 pt-1.5 pb-1.5 z-10">
       <div className="flex items-center gap-2.5">
@@ -521,6 +567,17 @@ function Header() {
           className="grid h-9 w-9 place-items-center rounded-xl glass-panel hover:bg-white/5 active:scale-95 transition cursor-pointer"
         >
           <Trophy className="h-4 w-4 text-neon-orange" size={16} />
+        </button>
+        <button
+          onClick={toggleMuted}
+          aria-label={isMuted ? "Unmute Sound" : "Mute Sound"}
+          className="grid h-9 w-9 place-items-center rounded-xl glass-panel hover:bg-white/5 active:scale-95 transition cursor-pointer"
+        >
+          {isMuted ? (
+            <VolumeX className="h-4.5 w-4.5 text-white/40" size={18} />
+          ) : (
+            <Volume2 className="h-4.5 w-4.5 text-neon-cyan animate-pulse-glow" size={18} />
+          )}
         </button>
         <div className="flex h-9 items-center gap-1.5 rounded-full bg-[oklch(0.18_0.05_270)] pl-1.5 pr-3 border border-[oklch(0.85_0.17_210/0.25)] glow-cyan select-none">
           <div className="grid h-6 w-6 place-items-center rounded-full bg-gradient-to-br from-[oklch(0.85_0.18_85)] to-[oklch(0.7_0.2_55)]">
