@@ -1,0 +1,192 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-neon-cyan: var(--neon-cyan);
+  --color-neon-purple: var(--neon-purple);
+  --color-neon-orange: var(--neon-orange);
+  --color-neon-green: var(--neon-green);
+  --color-neon-pink: var(--neon-pink);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+
+  --font-display: "Orbitron", "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+}
+
+:root {
+  --radius: 1rem;
+
+  /* Deep midnight base */
+  --background: oklch(0.16 0.05 270);
+  --foreground: oklch(0.97 0.01 250);
+
+  --surface: oklch(0.21 0.06 270);
+  --surface-elevated: oklch(0.26 0.07 272);
+
+  --card: oklch(0.22 0.06 270);
+  --card-foreground: oklch(0.97 0.01 250);
+  --popover: oklch(0.22 0.06 270);
+  --popover-foreground: oklch(0.97 0.01 250);
+
+  --primary: oklch(0.78 0.18 220);
+  --primary-foreground: oklch(0.14 0.04 270);
+
+  --secondary: oklch(0.28 0.08 275);
+  --secondary-foreground: oklch(0.97 0.01 250);
+
+  --muted: oklch(0.27 0.05 270);
+  --muted-foreground: oklch(0.72 0.04 255);
+
+  --accent: oklch(0.7 0.22 305);
+  --accent-foreground: oklch(0.14 0.04 270);
+
+  --destructive: oklch(0.7 0.22 30);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --border: oklch(0.35 0.08 275 / 0.6);
+  --input: oklch(0.3 0.07 275);
+  --ring: oklch(0.78 0.18 220);
+
+  /* Neon palette */
+  --neon-cyan: oklch(0.85 0.17 210);
+  --neon-purple: oklch(0.7 0.24 305);
+  --neon-orange: oklch(0.78 0.2 55);
+  --neon-green: oklch(0.82 0.2 150);
+  --neon-pink: oklch(0.75 0.24 350);
+
+  /* Gradients */
+  --gradient-bg: radial-gradient(140% 80% at 50% 0%, oklch(0.24 0.1 280) 0%, oklch(0.12 0.05 270) 60%, oklch(0.08 0.03 265) 100%);
+  --gradient-canvas: linear-gradient(180deg, oklch(0.22 0.1 285) 0%, oklch(0.14 0.07 275) 100%);
+  --gradient-bet: linear-gradient(135deg, oklch(0.78 0.22 55), oklch(0.68 0.24 30));
+  --gradient-cashout: linear-gradient(135deg, oklch(0.82 0.2 150), oklch(0.7 0.2 195));
+  --gradient-multiplier: linear-gradient(180deg, oklch(0.95 0.05 200), oklch(0.78 0.18 220));
+  --gradient-card: linear-gradient(180deg, oklch(0.26 0.08 275 / 0.85), oklch(0.18 0.06 270 / 0.85));
+
+  /* Shadows / glows */
+  --shadow-glow-cyan: 0 0 24px oklch(0.85 0.17 210 / 0.45), 0 0 4px oklch(0.85 0.17 210 / 0.8);
+  --shadow-glow-orange: 0 0 24px oklch(0.78 0.2 55 / 0.55), 0 8px 24px oklch(0.6 0.22 30 / 0.4);
+  --shadow-glow-purple: 0 0 28px oklch(0.7 0.24 305 / 0.5);
+  --shadow-card: 0 8px 32px oklch(0.05 0.02 270 / 0.55), inset 0 1px 0 oklch(1 0 0 / 0.06);
+  --shadow-inset: inset 0 1px 0 oklch(1 0 0 / 0.08), inset 0 -1px 0 oklch(0 0 0 / 0.4);
+}
+
+.dark {
+  /* same as root — app is dark by default */
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html, body, #root {
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+  }
+  body {
+    background: var(--gradient-bg);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+    max-width: 100vw;
+  }
+}
+
+@utility font-display { font-family: var(--font-display); letter-spacing: 0.02em; }
+
+@utility glass-panel {
+  background: var(--gradient-card);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid oklch(1 0 0 / 0.08);
+  box-shadow: var(--shadow-card);
+}
+
+@utility glow-cyan { box-shadow: var(--shadow-glow-cyan); }
+@utility glow-orange { box-shadow: var(--shadow-glow-orange); }
+@utility glow-purple { box-shadow: var(--shadow-glow-purple); }
+
+@utility text-glow-cyan {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 12px oklch(0.85 0.17 210 / 0.7), 0 0 2px oklch(0.95 0.1 210 / 0.8);
+}
+@utility text-glow-orange {
+  color: var(--neon-orange);
+  text-shadow: 0 0 16px oklch(0.78 0.2 55 / 0.7);
+}
+
+@utility bet-button {
+  background: var(--gradient-bet);
+  color: oklch(0.15 0.03 30);
+  font-weight: 700;
+  box-shadow: var(--shadow-inset);
+}
+
+@utility chip-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: oklch(0.22 0.06 270 / 0.8);
+  border: 1px solid oklch(1 0 0 / 0.06);
+  white-space: nowrap;
+}
+
+@keyframes float-rocket {
+  0%, 100% { transform: translate(0, 0) rotate(-22deg); }
+  50% { transform: translate(2px, -4px) rotate(-20deg); }
+}
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.02); }
+}
+@keyframes draw-path {
+  from { stroke-dashoffset: 600; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@utility animate-float-rocket { animation: float-rocket 2.4s ease-in-out infinite; }
+@utility animate-pulse-glow { animation: pulse-glow 1.8s ease-in-out infinite; }
+@utility animate-draw-path { animation: draw-path 4s ease-out forwards; }
+
+/* Hide scrollbars on horizontal chip rows */
+@utility no-scrollbar {
+  &::-webkit-scrollbar { display: none; }
+  scrollbar-width: none;
+}
