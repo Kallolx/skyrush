@@ -1406,7 +1406,7 @@ function SkyRush() {
         </div>
 
         {/* Sticky Header and History Row container */}
-        <div className="sticky top-0 z-40 bg-[oklch(0.12_0.04_270/0.95)] backdrop-blur-md border-b border-white/5 pt-[env(safe-area-inset-top,14px)] pb-1 select-none w-full max-w-[430px]">
+        <div className="sticky-header-container">
           <Header />
           <HistoryRow />
         </div>
